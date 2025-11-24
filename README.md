@@ -1,200 +1,199 @@
 # LogisTech: Automated Warehouse System
 
-A centralized warehouse orchestration system designed to efficiently store incoming inventory, manage truck loading, and ensure comprehensive tracking through a relational database.
+LogisTech is a small simulation of how a warehouse handles incoming packages, assigns them to storage bins, and loads them onto trucks.  
+The project focuses mainly on backend logic, data structures, and simple SQL logging.
 
-## 🎯 Project Overview
+The goal was to recreate how real warehouse processes work using **Python**, a few classic algorithms, and a clean object-oriented approach.
 
-**LogisTech** solves critical warehouse management challenges:
-- **Shipping Air:** Optimizes bin selection to minimize wasted space
-- **Item Damage:** Ensures proper size matching using binary search
-- **Loading Inefficiency:** Manages truck loading with LIFO stack operations
+---
 
-## 🏗️ Architecture
+## 🎯 Overview
 
-### Design Patterns
+Warehouses deal with challenges like:
 
-1. **Singleton Pattern** - `WarehouseController`
-   - Single source of truth for inventory space and truck schedules
-   - Prevents conflicts in multi-threaded environments
+- Choosing the right-sized bin for each package  
+- Keeping packages in the correct processing order  
+- Loading trucks properly  
+- Maintaining a record of all actions  
 
-2. **FIFO Queue** - `ConveyorBelt`
-   - Processes packages in arrival order
-   - Simulates real-world conveyor belt operations
+This project models these operations using:
 
-3. **LIFO Stack** - `LoadingDock`
-   - Manages truck loading operations
-   - Supports rollback for error recovery
+- **FIFO Queue** → for incoming packages  
+- **LIFO Stack** → for truck loading  
+- **Binary Search** → for selecting a suitable bin  
+- **Backtracking** → to check if a group of packages can fit in a truck  
+- **SQLite** → to log everything that happens  
 
-### Algorithmic Modules
+---
 
-1. **Binary Search** - Best-Fit Bin Selection
-   - O(log N) time complexity
-   - Efficiently finds smallest bin that fits a package
-   - Critical for systems with 1 million+ bins
+## 🏗️ System Design
 
-2. **Backtracking** - Cargo Loading Optimization
-   - Determines if packages can fit in truck capacity
-   - Handles fragile bundles that must ship together
-   - Optimizes space utilization
+### **Singleton Controller**
+A single controller class coordinates everything (bins, trucks, packages).  
+Only one instance can exist, which keeps the system consistent.
 
-### Database Persistence
+### **Conveyor Belt (Queue)**
+Packages arrive and are added to a FIFO queue so processing happens in arrival order.
 
-- **SQLite Database** for data persistence
-- **Schema:**
-  - `bin_configuration`: Stores bin inventory
-  - `shipment_logs`: Tracks all package movements
-- **Features:**
-  - Automatic schema initialization
-  - Transaction support with rollback
-  - Complete audit trail
+### **Loading Dock (Stack)**
+Truck loading is done in LIFO order.  
+Rollback is supported by popping elements from the stack.
+
+### **Binary Search for Bins**
+Bins are sorted by capacity.  
+When a package arrives, binary search helps quickly find a suitable bin instead of scanning all bins manually.
+
+### **Backtracking for Shipment Check**
+Before putting multiple packages into a truck, backtracking helps determine whether they can all fit within the remaining capacity.
+
+### **SQLite Logging**
+All actions are stored in a database:  
+- When a package is assigned to a bin  
+- When a package is loaded into a truck  
+- Status updates  
+
+The database is created automatically when the program runs.
+
+---
 
 ## 📁 Project Structure
 
-```
 Logistech/
 ├── logistech/
-│   ├── __init__.py              # Package initialization
-│   ├── warehouse_controller.py  # Singleton controller
-│   ├── storage.py               # StorageUnit, StorageBin, DeliveryTruck
-│   ├── package.py               # Package class
-│   ├── conveyor.py              # FIFO Queue implementation
-│   ├── loading_dock.py          # LIFO Stack implementation
-│   ├── algorithms.py            # Binary search & backtracking
-│   └── database.py              # SQL persistence layer
-├── main.py                      # Demo and test suite
-├── requirements.txt             # Dependencies
-└── README.md                    # This file
-```
+│ ├── init.py
+│ ├── warehouse_controller.py
+│ ├── storage.py
+│ ├── package.py
+│ ├── conveyor.py
+│ ├── loading_dock.py
+│ ├── algorithms.py
+│ └── database.py
+├── main.py
+├── requirements.txt
+└── README.md
+
+
+---
 
 ## 🚀 Getting Started
 
-### Prerequisites
+### Requirements
+- Python 3.8 or above  
+- Uses only built-in Python modules + SQLite
 
-- Python 3.8 or higher
-- No external dependencies (uses only standard library)
+### Run the project
 
-### Installation
 
-1. Clone or download the project
-2. Navigate to the project directory:
-   ```bash
-   cd Logistech
-   ```
+This will run a small demo showing how packages flow through the system.
 
-3. Run the demo:
-   ```bash
-   python main.py
-   ```
+---
 
-### Usage Example
+## 🧪 Example Usage
 
 ```python
 from logistech.warehouse_controller import WarehouseController
 from logistech.package import Package
 
-# Get the singleton controller
 controller = WarehouseController()
 
-# Add storage bins
+# Add bins
 controller.add_bin(1, 10.0, "A1")
 controller.add_bin(2, 20.0, "A2")
 controller.add_bin(3, 50.0, "A3")
 
-# Receive a package
-package = Package("PKG001", 15.0, "New York")
-controller.receive_package(package)
+# Receive package
+pkg = Package("PKG001", 15.0, "New York")
+controller.receive_package(pkg)
 
-# Process the conveyor belt (FIFO)
+# Process conveyor belt
 controller.process_conveyor_belt()
 
-# Create a truck and load packages
+# Create a truck and load a package
 truck = controller.create_truck("TRUCK001", 100.0, "NYC")
-controller.load_package_to_truck(package, "TRUCK001")
+controller.load_package_to_truck(pkg, "TRUCK001")
 
-# Get shipment history
+# Get logs for a package
 history = controller.get_shipment_history("PKG001")
-```
 
-## 🔍 Key Features
+🔍 Key Features
+Smart Bin Selection
 
-### 1. Smart Storage (Binary Search)
-- Automatically finds the best-fit bin for each package
-- Minimizes wasted space
-- Handles millions of bins efficiently
+Uses binary search to quickly find the smallest bin that can still fit the package.
 
-### 2. Shipment Planning (Backtracking)
-- Optimizes truck loading
-- Handles fragile bundles
-- Determines feasibility before loading
+Package Flow Control
 
-### 3. Complete Tracking
-- Every operation logged to database
-- Full audit trail for each package
-- Status tracking: pending → stored → loaded → shipped
+Packages are processed in arrival order using a queue.
 
-### 4. Error Recovery
-- Rollback feature for loading errors
-- Database transaction support
-- Graceful error handling
+Truck Loading
 
-## 🧪 Testing
+A stack structure helps simulate the real-world “last in, first out” loading process.
 
-Run the comprehensive test suite:
+Shipment Planner
 
-```bash
-python main.py
-```
+Before loading multiple items, backtracking checks whether they can fit together.
 
-The test suite verifies:
-- Singleton pattern implementation
-- Binary search efficiency
-- FIFO queue operations
-- LIFO stack operations
-- Rollback functionality
-- Backtracking algorithm
-- Database persistence
-- End-to-end workflow
+Complete Tracking
 
-## 📊 Database Schema
+Every major step is added to a SQLite database so the system maintains a simple audit trail.
 
-### bin_configuration
-- `bin_id` (INTEGER PRIMARY KEY)
-- `capacity` (REAL)
-- `location_code` (TEXT)
-- `occupied_space` (REAL)
+📊 Database Tables
+bin_configuration
 
-### shipment_logs
-- `id` (INTEGER PRIMARY KEY AUTOINCREMENT)
-- `tracking_id` (TEXT)
-- `bin_id` (INTEGER, FOREIGN KEY)
-- `truck_id` (TEXT)
-- `timestamp` (DATETIME)
-- `status` (TEXT)
-- `package_size` (REAL)
-- `destination` (TEXT)
+bin_id
 
-## 🎓 Learning Outcomes
+capacity
 
-This project demonstrates:
-- **Design Patterns:** Singleton, Abstract Factory
-- **Data Structures:** Queue, Stack, Sorted Lists
-- **Algorithms:** Binary Search, Backtracking
-- **Database:** SQL persistence, transactions
-- **OOP:** Inheritance, abstraction, encapsulation
-- **Error Handling:** Try-except, rollback mechanisms
+location
 
-## 📝 Notes
+occupied_space
 
-- The database file (`warehouse.db`) is created automatically on first run
-- All operations are logged to the database for audit purposes
-- The system maintains sorted bin inventory for efficient binary search
-- Fragile bundles in backtracking must be shipped together or not at all
+shipment_logs
 
-## 👨‍💻 Author
+id
 
-Capstone Project - Backend Lead for E-commerce Fulfillment Center
+tracking_id
 
-## 📄 License
+bin_id
 
-This project is part of a capstone assignment.
+truck_id
 
+timestamp
+
+status
+
+destination
+
+package_size
+
+🔎 What I Learned
+
+Working on this project helped me understand:
+
+Using queues and stacks for real-world problems
+
+How binary search applies to sorted data
+
+How backtracking works for feasibility checks
+
+Managing small SQL databases from Python
+
+Organizing code in a modular, object-oriented structure
+
+⚠️ Limitations / Future Improvements
+
+Some things that can be added later:
+
+Better error handling
+
+More detailed truck logic
+
+Support for larger datasets
+
+Real API endpoints (not required for this task)
+
+Concurrency handling
+
+👨‍💻 Author
+
+Capstone project implementation for warehouse process simulation.
+Designed and built as part of a backend learning assignment.
