@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.pyw
+*.pyz
+*.pywz
+*.pyzw
+*.pyzwz
+*.pyzwzw
+
+# Documentation files
+HOW_TO_VIEW_DATABASE.md
+INTERVIEW_EXPLANATION.md
+PROJECT_EXPLANATION.md
+Not the code files.
