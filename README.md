@@ -115,16 +115,6 @@ controller.load_package_to_truck(package, "TRUCK001")
 history = controller.get_shipment_history("PKG001")
 ```
 
-## ✅ Evaluation Checklist
-
-- [x] **Singleton:** Cannot create two controllers (verified in tests)
-- [x] **Binary Search:** Finds optimal bin efficiently (O(log N))
-- [x] **Stack/Queue:** Items processed FIFO, loaded/unloaded LIFO
-- [x] **SQL:** Database schema correct and populated
-- [x] **Backtracking:** Determines if shipment is possible/impossible
-- [x] **Error Handling:** Try-except blocks for database operations
-- [x] **Rollback:** Loading dock supports error recovery
-
 ## 🔍 Key Features
 
 ### 1. Smart Storage (Binary Search)
